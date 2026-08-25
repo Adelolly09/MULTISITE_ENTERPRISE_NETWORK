@@ -1,0 +1,339 @@
+Configurations on ROUTER_HQ
+hostname RHQ
+!
+enable secret 9 $9$x3zRf.w.8boldP$dNXUf0OaGxh.8y3Jl2FC0Eg5ubH75xvXlxDEslL20rc
+!
+interface GigabitEthernet0/0
+ ip address 172.16.10.1 255.255.255.252
+ description " Link to CORESW2
+ duplex auto
+ speed auto
+ media-type rj45
+!
+interface GigabitEthernet0/1
+ ip address 172.16.20.1 255.255.255.252
+ description " Link to CORESW1
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+ ip address 10.10.0.1 255.255.255.252
+ description " Link to ISP
+ duplex auto
+ speed auto
+!
+ network 10.10.0.0 0.0.0.3 area 0
+ network 172.16.0.0 0.0.0.255 area 0
+ network 172.16.10.0 0.0.0.3 area 0
+ network 172.16.20.0 0.0.0.3 area 0
+ network 192.168.10.0 0.0.0.255 area 0
+ default-information originate
+!
+ip route 0.0.0.0 0.0.0.0 10.10.0.2
+
+
+CONFIGURATIONS ON ROUTER_BR
+hostname RBR
+!
+enable secret 9 $9$DeVqzrCGsUUB/P$WYmUBMCI3qJzEDmYsy9aGlG4WYKc/P7AAs237HrAODo
+!
+interface GigabitEthernet0/0
+ ip address 10.10.10.1 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/1
+ ip address 172.16.30.1 255.255.255.252
+ duplex auto
+ speed auto
+!
+router ospf 1
+ network 10.10.10.0 0.0.0.3 area 0
+ network 172.16.30.0 0.0.0.3 area 0
+ network 192.168.10.0 0.0.0.255 area 0
+!
+ip route 0.0.0.0 0.0.0.0 10.10.10.2
+
+CONFIGURATIONS ON CORESW1_HQ
+hostname CORESW1-HQ
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+spanning-tree vlan 10,20 priority 24576
+spanning-tree vlan 30,40 priority 28672
+!
+interface Port-channel1
+ switchport trunk allowed vlan 10,20,30,40
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 100
+ switchport mode trunk
+!
+interface GigabitEthernet0/0
+ no switchport
+ ip address 172.16.10.2 255.255.255.252
+ negotiation auto
+!
+interface GigabitEthernet0/1
+ negotiation auto
+!
+interface GigabitEthernet0/2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ negotiation auto
+!
+interface GigabitEthernet0/3
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ negotiation auto
+!
+interface GigabitEthernet1/0
+ switchport trunk allowed vlan 10,20,30,40
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 100
+ switchport mode trunk
+ negotiation auto
+ channel-group 1 mode active
+!
+interface GigabitEthernet1/1
+ switchport trunk allowed vlan 10,20,30,40
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 100
+ switchport mode trunk
+ negotiation auto
+ channel-group 1 mode active
+!
+interface GigabitEthernet1/3
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ negotiation auto
+!
+interface Vlan10
+ ip address 192.168.10.2 255.255.255.192
+ standby 10 ip 192.168.10.1
+ standby 10 priority 110
+ standby 10 preempt
+!
+interface Vlan20
+ ip address 192.168.10.66 255.255.255.192
+ standby 20 ip 192.168.10.65
+ standby 20 priority 110
+ standby 20 preempt
+!
+interface Vlan30
+ ip address 192.168.10.130 255.255.255.192
+ standby 30 ip 192.168.10.129
+!
+interface Vlan40
+ ip address 172.16.0.2 255.255.255.0
+ standby 40 ip 172.16.0.1
+!
+interface Vlan99
+ ip address 192.168.10.193 255.255.255.192
+!
+router ospf 1
+ network 172.16.0.0 0.0.0.255 area 0
+ network 172.16.10.0 0.0.0.3 area 0
+ network 172.16.20.0 0.0.0.3 area 0
+ network 192.168.10.0 0.0.0.255 area 0
+
+CONFIGURATIONS ON CORESW2_HQ
+hostname CORESW2_HQ
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+spanning-tree vlan 10,20 priority 28672
+spanning-tree vlan 30,40 priority 24576
+!
+interface Port-channel1
+ switchport trunk allowed vlan 10,20,30,40
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 100
+ switchport mode trunk
+!
+interface GigabitEthernet0/0
+ negotiation auto
+!
+interface GigabitEthernet0/1
+ no switchport
+ ip address 172.16.20.2 255.255.255.252
+ negotiation auto
+!
+interface GigabitEthernet0/2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ negotiation auto
+!
+interface GigabitEthernet0/3
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ negotiation auto
+!
+interface GigabitEthernet1/0
+ switchport trunk allowed vlan 10,20,30,40
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 100
+ switchport mode trunk
+ negotiation auto
+ channel-group 1 mode active
+!
+interface GigabitEthernet1/1
+ switchport trunk allowed vlan 10,20,30,40
+ switchport trunk encapsulation dot1q
+ switchport trunk native vlan 100
+ switchport mode trunk
+ negotiation auto
+ channel-group 1 mode active
+
+!
+interface GigabitEthernet1/2
+ negotiation auto
+!
+interface GigabitEthernet1/3
+ negotiation auto
+!
+interface Vlan10
+ ip address 192.168.10.3 255.255.255.192
+ standby 10 ip 192.168.10.1
+!
+interface Vlan20
+ ip address 192.168.10.67 255.255.255.192
+ standby 20 ip 192.168.10.65
+!
+interface Vlan30
+ ip address 192.168.10.131 255.255.255.192
+ standby 30 ip 192.168.10.129
+ standby 30 priority 110
+ standby 30 preempt
+!
+interface Vlan40
+ ip address 172.16.0.3 255.255.255.0
+ standby 40 ip 172.16.0.1
+ standby 40 priority 110
+ standby 40 preempt
+!
+interface Vlan99
+ ip address 192.168.10.194 255.255.255.192
+!
+router ospf 1
+ network 172.16.0.0 0.0.0.255 area 0
+ network 172.16.10.0 0.0.0.3 area 0
+ network 172.16.20.0 0.0.0.3 area 0
+ network 192.168.10.0 0.0.0.255 area 0
+
+CONFIGURATIONS ON ACCSW1_HQ
+hostname ACCSW1_HQ
+!
+spanning-tree mode rapid-pvst
+spanning-tree portfast edge default
+spanning-tree portfast edge bpduguard default
+spanning-tree extend system-id
+!
+interface GigabitEthernet0/2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ negotiation auto
+!
+interface GigabitEthernet0/3
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ negotiation auto
+!
+interface GigabitEthernet1/0
+ switchport access vlan 10
+ switchport mode access
+ negotiation auto
+!
+interface GigabitEthernet1/1
+ switchport access vlan 20
+ switchport mode access
+ negotiation auto
+!
+interface Vlan99
+ ip address 192.168.10.195 255.255.255.192
+
+CONFIGURATIONS ON ACCSW2_HQ
+hostname ACCSW2_HQ
+!
+spanning-tree mode rapid-pvst
+spanning-tree portfast edge default
+spanning-tree portfast edge bpduguard default
+spanning-tree extend system-id
+!
+interface GigabitEthernet0/2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ negotiation auto
+!
+interface GigabitEthernet0/3
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ negotiation auto
+!
+interface GigabitEthernet1/0
+ switchport access vlan 30
+ switchport mode access
+ negotiation auto
+!
+interface GigabitEthernet1/1
+ switchport access vlan 30
+ switchport mode access
+ negotiation auto
+!
+interface Vlan99
+ ip address 192.168.10.196 255.255.255.192
+
+CONFIGURATIONS ON CORESW_BRANCH
+hostname CORESW_BR
+!
+interface GigabitEthernet0/0
+ switchport access vlan 30
+ switchport mode access
+ negotiation auto
+!
+interface GigabitEthernet0/1
+ no switchport
+ ip address 172.16.30.2 255.255.255.252
+ negotiation auto
+!
+interface GigabitEthernet0/2
+ switchport access vlan 20
+ switchport mode access
+ negotiation auto
+!
+interface GigabitEthernet0/3
+ switchport access vlan 10
+ switchport mode access
+ negotiation auto
+!
+interface Vlan10
+ ip address 192.168.20.1 255.255.255.192
+!
+interface Vlan20
+ ip address 192.168.20.65 255.255.255.192
+!
+interface Vlan30
+ ip address 192.168.20.129 255.255.255.192
+!
+router ospf 1
+ network 172.16.30.0 0.0.0.3 area 0
+ network 192.168.20.0 0.0.0.255 area 0
+
+
+IP POLICY
+HEADQUATERS
+VLAN 10 - HR 192.168.10.0/26 [VIP - .1, DG- .2 .3]
+VLAN 20 - FINANCE 192.168.10.64/26 [VIP - .65, DG - .66 .67]
+VLAN 30 - OPERATIONS 192.168.10.128/26 [VIP - .129, DG - .130 .131]
+VLAN 40 - SERVER 172.16.0.0/24 [VIP- .1, DG - .2 .3]
+VLAN 99 - MGMT 192.168.10.192/26 (SWITCH MANAGEMENT POOL)
+
+CORE1 - R_HQ 172.16.10.0/30 [.2]
+CORE2 - R_HQ 172.16.20.0/30 [.2]
+
+BRANCH
+VLAN 10 - HR 192.168.20.0/26 [DG - .1]
+VLAN 20 - FINANCE 192.168.20.64/26 [DG - .65]
+VLAN 30 - OPERATIONS 192.168.20.128/26 [DG - .129]
+VLAN 99 - MGMT 192.168.20.192/26 (SWITCH MANAGEMENT POOL)
+
+CORE_BR - R_BR 172.16.30.0/30 [.2]
